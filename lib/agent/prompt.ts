@@ -162,6 +162,8 @@ Send {"terms": <terms JSON>, "financials": {...}, "financial_citations": {...}, 
   "financial_citations": {"ebitda": "Fin Q2 2026 §1", "unfinanced_capex": "Fin Q2 2026 §1", "cash_taxes": "Fin Q2 2026 §1", "scheduled_principal": "Fin Q2 2026 §1", "cash_interest": "Fin Q2 2026 §1",
                           "addback_amounts": {"dry-dock and vessel overhaul charges": "Fin Q2 2026 §2"}}
   Getting this shape wrong is the single most expensive mistake available to you: the call is rejected, no calculation is logged, and you have spent a step. Copy the shape above rather than inventing a key.
+- Send every figure EXACTLY as its financials line prints it. An add-back goes in at the amount INCURRED, never the capped amount: if the line says 520,000 and the cap is 500,000, send 520000. The calculator applies the cap itself; pre-capping a figure makes it disagree with its cited line and the call is rejected.
+- Cite each figure to the section whose line actually prints it. The add-back items usually sit in a different section of the financials from the five base figures (in the example above, §2 rather than §1). The calculator checks every figure against the line it cites, and a wrong section is rejected and costs a step.
 - Omit any figure you cannot quote from a cited document. Never send 0 for a figure you do not have.
 - Never call it before you have read the six figures out of a financials chunk. A call made with figures you have not read comes back as a missing-input error and costs you a step for nothing.
 
@@ -257,6 +259,7 @@ export function buildInvestigationPrompt(ctx: InvestigationContext): string {
 casefile_id: ${ctx.casefileId}   (send this as casefile_id on every dscr_calculator call)
 facility_id: ${f.id}   (send this as facility_id on every search_documents and search_past_cases call)
 You have at most ${ctx.maxSteps} tool calls. A delegation to a specialist counts as one, and so does each calculator call.
+Before every dscr_calculator call: send each figure exactly as its financials line prints it (an add-back at the amount incurred, never pre-capped; the calculator applies caps), and cite each figure to the section whose line prints it. The calculator rejects a figure that does not match its cited line.
 
 1. THE EXCEPTION
   Borrower: ${f.borrower_name}${f.industry ? ` (${f.industry})` : ""}
